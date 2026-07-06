@@ -36,5 +36,82 @@ fn main() {
     // Uncomment for debugging:
     // println!("random word: {}", secret_word);
 
-    // Your code here! :)
+    println!("Welcome to CS110L Hangman!");
+
+    // Tracks which positions of the secret word have been correctly guessed.
+    let mut revealed: Vec<bool> = vec![false; secret_word_chars.len()];
+    // Letters the user has guessed so far, in order.
+    let mut guessed_letters: Vec<char> = Vec::new();
+    let mut incorrect_guesses: u32 = 0;
+
+    loop {
+        // Build the "so far" string, showing revealed letters and '-' otherwise.
+        let word_so_far: String = secret_word_chars
+            .iter()
+            .enumerate()
+            .map(|(i, c)| if revealed[i] { *c } else { '-' })
+            .collect();
+        let guessed_so_far: String = guessed_letters.iter().collect();
+
+        println!("The word so far is {}", word_so_far);
+        println!(
+            "You have guessed the following letters: {}",
+            guessed_so_far
+        );
+        println!(
+            "You have {} guesses left",
+            NUM_INCORRECT_GUESSES - incorrect_guesses
+        );
+
+        // Prompt for a guess.
+        print!("Please guess a letter: ");
+        // Flush stdout so the prompt appears before we block on input.
+        io::stdout().flush().expect("Error flushing stdout.");
+        let mut guess = String::new();
+        io::stdin()
+            .read_line(&mut guess)
+            .expect("Error reading line.");
+        let guess_char = match guess.trim().chars().next() {
+            Some(c) => c,
+            None => {
+                println!("Please enter a letter.");
+                continue;
+            }
+        };
+
+        guessed_letters.push(guess_char);
+
+        // Reveal every not-yet-revealed position matching this letter. We only
+        // count this guess as correct if it uncovers at least one new position.
+        let mut correct = false;
+        for i in 0..secret_word_chars.len() {
+            if !revealed[i] && secret_word_chars[i] == guess_char {
+                revealed[i] = true;
+                correct = true;
+            }
+        }
+
+        if correct {
+            println!("You correctly guessed the letter {}!", guess_char);
+        } else {
+            incorrect_guesses += 1;
+            println!("Sorry, that letter is not in the word");
+        }
+        println!();
+
+        // Win condition: every position revealed.
+        if revealed.iter().all(|&r| r) {
+            println!(
+                "Congratulations you guessed the secret word: {}!",
+                secret_word
+            );
+            break;
+        }
+
+        // Lose condition: out of guesses.
+        if incorrect_guesses >= NUM_INCORRECT_GUESSES {
+            println!("Sorry, you ran out of guesses!");
+            break;
+        }
+    }
 }
