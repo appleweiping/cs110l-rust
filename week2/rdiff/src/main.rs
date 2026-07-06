@@ -6,31 +6,62 @@ use std::process;
 
 pub mod grid;
 
-/// Reads the file at the supplied path, and returns a vector of strings.
-#[allow(unused)] // TODO: delete this line when you implement this function
+/// Reads the file at the supplied path, and returns a vector of strings (one per line, with the
+/// trailing newline stripped).
 fn read_file_lines(filename: &String) -> Result<Vec<String>, io::Error> {
-    unimplemented!();
-    // Be sure to delete the #[allow(unused)] line above
+    let file = File::open(filename)?;
+    let mut lines = Vec::new();
+    for line in io::BufReader::new(file).lines() {
+        lines.push(line?);
+    }
+    Ok(lines)
 }
 
-#[allow(unused)] // TODO: delete this line when you implement this function
+/// Computes the longest-common-subsequence dynamic-programming table for `seq1` and `seq2`.
+///
+/// `table[i][j]` holds the length of the LCS of the first `i` elements of `seq1` and the first `j`
+/// elements of `seq2`. The table has `seq1.len()+1` rows and `seq2.len()+1` cols; row/col 0 are the
+/// base cases (LCS with an empty sequence is 0).
 fn lcs(seq1: &Vec<String>, seq2: &Vec<String>) -> Grid {
-    // Note: Feel free to use unwrap() in this code, as long as you're basically certain it'll
-    // never happen. Conceptually, unwrap() is justified here, because there's not really any error
-    // condition you're watching out for (i.e. as long as your code is written correctly, nothing
-    // external can go wrong that we would want to handle in higher-level functions). The unwrap()
-    // calls act like having asserts in C code, i.e. as guards against programming error.
-    unimplemented!();
-    // Be sure to delete the #[allow(unused)] line above
+    let n = seq1.len();
+    let m = seq2.len();
+    let mut table = Grid::new(n + 1, m + 1);
+    // Row 0 and column 0 are already zero-initialized by Grid::new.
+    for i in 0..n {
+        for j in 0..m {
+            if seq1[i] == seq2[j] {
+                table.set(i + 1, j + 1, table.get(i, j).unwrap() + 1).unwrap();
+            } else {
+                let up = table.get(i, j + 1).unwrap();
+                let left = table.get(i + 1, j).unwrap();
+                table.set(i + 1, j + 1, up.max(left)).unwrap();
+            }
+        }
+    }
+    table
 }
 
-#[allow(unused)] // TODO: delete this line when you implement this function
+/// Recursively walks the LCS table to print a diff of `lines1` vs `lines2`, in the style of the
+/// Unix `diff` command: lines only in the first file are prefixed with "<", lines only in the
+/// second with ">", and common lines with a leading space.
 fn print_diff(lcs_table: &Grid, lines1: &Vec<String>, lines2: &Vec<String>, i: usize, j: usize) {
-    unimplemented!();
-    // Be sure to delete the #[allow(unused)] line above
+    if i > 0 && j > 0 && lines1[i - 1] == lines2[j - 1] {
+        print_diff(lcs_table, lines1, lines2, i - 1, j - 1);
+        println!("  {}", lines1[i - 1]);
+    } else if j > 0
+        && (i == 0 || lcs_table.get(i, j - 1).unwrap() >= lcs_table.get(i - 1, j).unwrap())
+    {
+        print_diff(lcs_table, lines1, lines2, i, j - 1);
+        println!("> {}", lines2[j - 1]);
+    } else if i > 0
+        && (j == 0 || lcs_table.get(i, j - 1).unwrap() < lcs_table.get(i - 1, j).unwrap())
+    {
+        print_diff(lcs_table, lines1, lines2, i - 1, j);
+        println!("< {}", lines1[i - 1]);
+    }
+    // Base case: i == 0 && j == 0 -> nothing to print.
 }
 
-#[allow(unused)] // TODO: delete this line when you implement this function
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
@@ -40,8 +71,11 @@ fn main() {
     let filename1 = &args[1];
     let filename2 = &args[2];
 
-    unimplemented!();
-    // Be sure to delete the #[allow(unused)] line above
+    let lines1 = read_file_lines(filename1).expect("Unable to read first file");
+    let lines2 = read_file_lines(filename2).expect("Unable to read second file");
+
+    let lcs_table = lcs(&lines1, &lines2);
+    print_diff(&lcs_table, &lines1, &lines2, lines1.len(), lines2.len());
 }
 
 #[cfg(test)]
