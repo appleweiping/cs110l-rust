@@ -158,7 +158,7 @@ impl Inferior {
 
     /// Returns true if a breakpoint is currently installed at `addr`.
     pub fn has_breakpoint(&self, addr: usize) -> bool {
-        self.breakpoints.contains_key(addr)
+        self.breakpoints.contains_key(&addr)
     }
 
     /// Resumes the inferior. Handles the case where we are currently stopped at a breakpoint: the
