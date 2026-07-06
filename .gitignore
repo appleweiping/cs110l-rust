@@ -3,6 +3,9 @@ target/
 **/target/
 Cargo.lock.orig
 
+# Local Linux-verification helper (kept out of the published tree)
+verify_linux.sh
+
 # Compiled C sample binaries (built via `make`)
 proj-1/deet/samples/count
 proj-1/deet/samples/exit

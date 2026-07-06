@@ -7,7 +7,12 @@ edition = "2018"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-clap = "3.0.0-beta.1"
+# The assignment (2020) used clap 3.0.0-beta.1 with `use clap::Clap; #[derive(Clap)]`. That beta
+# left its clap_derive dependency unpinned, so a modern cargo resolves an incompatible derive
+# crate and the old API no longer builds. We use the current stable clap 4 instead: the `Clap`
+# derive was renamed `Parser` (its direct successor) and the `#[clap(about=...)]` help attribute
+# became `#[arg(help=...)]`. The command-line behavior is identical.
+clap = { version = "4", features = ["derive"] }
 httparse = "1.3"
 http = "0.2"
 log = "0.4"

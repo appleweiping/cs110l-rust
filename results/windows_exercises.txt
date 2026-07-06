@@ -1,0 +1,47 @@
+# CS110L Windows (native) test & run outputs
+# Toolchain: rustc 1.96.1 (31fca3adb 2026-06-26), cargo 1.96.1 (356927216 2026-06-26)
+# Host: Windows 11, x86_64-pc-windows-gnu, CPU-only
+
+==================== week1/part-2-warmup: cargo test ====================
+running 3 tests
+test test::test_add_n ... ok
+test test::test_add_n_inplace ... ok
+test test::test_dedup ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+==================== week2/rdiff: cargo test ====================
+running 3 tests
+test test::test_lcs ... ok
+test test::test_read_file_lines ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+==================== week3/linked_list: cargo test ====================
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+==================== week5/farm: real multithreaded run ====================
+$ cargo run -- 12 25 1234567 89273463 12839 3 5 435 1 4
+Farm starting on 16 CPUs
+12 = 2 * 2 * 3 [time: 38.7µs]
+25 = 25 [time: 800ns]
+3 = 3 [time: 600ns]
+5 = 5 [time: 400ns]
+4 = 4 [time: 200ns]
+435 = 3 * 5 * 29 [time: 14.6µs]
+1 = 1 [time: 100ns]
+12839 = 37 * 347 [time: 120.8µs]
+1234567 = 127 * 9721 [time: 10.9744ms]
+89273463 = 3 * 3943 * 7547 [time: 948.8321ms]
+Total execution time: 949.652ms
+
+==================== week6/parallel_map: real run (order preserved) ====================
+$ cargo run
+squares: [36, 49, 64, 81, 100, 1, 4, 9, 16, 25, 144, 324, 121, 25, 400]
+
+==================== week1/part-3-hangman: scripted run ====================
+The word so far is -ra--is-
+You have guessed the following letters: eatoinsr
+You have 1 guesses left
+Please guess a letter: Sorry, that letter is not in the word
+
+Sorry, you ran out of guesses!

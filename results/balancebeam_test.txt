@@ -1,0 +1,16 @@
+     Running unittests src/main.rs (target/debug/deps/balancebeam-de419d8c425a2790)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/01_single_upstream_tests.rs (target/debug/deps/01_single_upstream_tests-a2f717b8ff798589)
+test test_multiple_requests_per_connection ... ok
+test test_simple_connections ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+     Running tests/02_multiple_upstream_tests.rs (target/debug/deps/02_multiple_upstream_tests-91e848ff6c890ab9)
+test test_active_health_checks_check_http_status ... ok
+test test_active_health_checks_restore_failed_upstream ... ok
+test test_load_distribution ... ok
+test test_passive_health_checks ... ok
+test test_rate_limiting ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.62s
+
+# Environment: WSL2 Ubuntu 24.04, rustc 1.96.1 x86_64-unknown-linux-gnu, CPU-only
+# All 7 integration tests pass (Milestones 1-5).
