@@ -1,0 +1,23 @@
+# Rust build artifacts
+target/
+**/target/
+Cargo.lock.orig
+
+# Compiled C sample binaries (built via `make`)
+proj-1/deet/samples/count
+proj-1/deet/samples/exit
+proj-1/deet/samples/function_calls
+proj-1/deet/samples/hello
+proj-1/deet/samples/segfault
+proj-1/deet/samples/sleepy_print
+week3/inspect-fds/multi_pipe_test
+week3/inspect-fds/nothing
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# deet history
+.deet_history
