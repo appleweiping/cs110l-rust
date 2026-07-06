@@ -71,12 +71,34 @@ fn main() {
     println!("Farm starting on {} CPUs", num_threads);
     let start = Instant::now();
 
-    // TODO: call get_input_numbers() and store a queue of numbers to factor
+    // Read the numbers to factor from argv into a queue. We wrap the queue in an Arc<Mutex<..>>
+    // so it can be shared safely across worker threads: Arc gives shared ownership, and Mutex
+    // gives synchronized mutable access.
+    let queue = Arc::new(Mutex::new(get_input_numbers()));
 
-    // TODO: spawn `num_threads` threads, each of which pops numbers off the queue and calls
-    // factor_number() until the queue is empty
+    // Spawn `num_threads` workers. Each repeatedly locks the queue, pops one number, releases the
+    // lock, and factors that number. Workers exit when the queue is empty.
+    let mut handles = Vec::new();
+    for _ in 0..num_threads {
+        let queue = Arc::clone(&queue);
+        handles.push(thread::spawn(move || loop {
+            // Pop a number while holding the lock, then drop the lock before doing the (slow)
+            // factoring work so other threads can grab work concurrently.
+            let num = {
+                let mut q = queue.lock().unwrap();
+                q.pop_front()
+            };
+            match num {
+                Some(num) => factor_number(num),
+                None => break,
+            }
+        }));
+    }
 
-    // TODO: join all the threads you created
+    // Wait for every worker to finish before reporting total time.
+    for handle in handles {
+        handle.join().expect("Panic occurred in thread");
+    }
 
     println!("Total execution time: {:?}", start.elapsed());
 }
