@@ -1,5 +1,4 @@
 use crate::open_file::OpenFile;
-#[allow(unused)] // TODO: delete this line for Milestone 3
 use std::fs;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -10,7 +9,6 @@ pub struct Process {
 }
 
 impl Process {
-    #[allow(unused)] // TODO: delete this line for Milestone 1
     pub fn new(pid: usize, ppid: usize, command: String) -> Process {
         Process { pid, ppid, command }
     }
@@ -20,10 +18,21 @@ impl Process {
     /// information will commonly be unavailable if the process has exited. (Zombie processes
     /// still have a pid, but their resources have already been freed, including the file
     /// descriptor table.)
-    #[allow(unused)] // TODO: delete this line for Milestone 3
     pub fn list_fds(&self) -> Option<Vec<usize>> {
-        // TODO: implement for Milestone 3
-        unimplemented!();
+        // The kernel exposes a process's open file descriptors as symlinks in /proc/{pid}/fd.
+        // If the directory can't be read (e.g. the process exited, or it's a zombie whose fd
+        // table has been freed), return None.
+        let fd_dir = format!("/proc/{}/fd", self.pid);
+        let entries = fs::read_dir(fd_dir).ok()?;
+        let mut fds = Vec::new();
+        for entry in entries {
+            let entry = entry.ok()?;
+            // The file name of each entry is the fd number.
+            let fd = entry.file_name().to_str()?.parse::<usize>().ok()?;
+            fds.push(fd);
+        }
+        fds.sort_unstable();
+        Some(fds)
     }
 
     /// This function returns a list of (fdnumber, OpenFile) tuples, if file descriptor

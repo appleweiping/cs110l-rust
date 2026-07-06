@@ -10,11 +10,79 @@ fn main() {
         println!("Usage: {} <name or pid of target>", args[0]);
         std::process::exit(1);
     }
-    #[allow(unused)] // TODO: delete this line for Milestone 1
     let target = &args[1];
 
-    // TODO: Milestone 1: Get the target Process using psutils::get_target()
-    unimplemented!();
+    // Milestone 1: look up the target process by name or pid.
+    let process = match ps_utils::get_target(target) {
+        Ok(Some(process)) => process,
+        Ok(None) => {
+            println!("Target \"{}\" did not match any running PIDs or executables", target);
+            std::process::exit(1);
+        }
+        Err(err) => {
+            println!("Error running ps or pgrep: {}", err);
+            std::process::exit(2);
+        }
+    };
+
+    // Print basic info about the process.
+    println!("Found {} (pid {}, ppid {})", process.command, process.pid, process.ppid);
+
+    // Milestone 4/5: list the open files for this process, colorizing pipes.
+    match process.list_open_files() {
+        None => println!(
+            "Warning: could not inspect file descriptors for this process! \
+            It might have exited just as we were about to look at its fd table, \
+            or it might have exited a while ago and is waiting for the parent \
+            to reap it."
+        ),
+        Some(open_files) => {
+            for (fd, file) in open_files {
+                println!(
+                    "{:<4} {:<15} cursor: {:<4} {}",
+                    fd,
+                    format!("({})", file.access_mode),
+                    file.cursor,
+                    file.colorized_name(),
+                );
+            }
+        }
+    }
+
+    // Milestone 5: recursively print child processes and their open files.
+    print_child_processes(&process, 0);
+}
+
+/// Recursively prints the child processes of `process`, indenting each level so the process tree
+/// is visible. Each child's open files are printed underneath it.
+fn print_child_processes(process: &process::Process, depth: usize) {
+    let children = match ps_utils::get_child_processes(process.pid) {
+        Ok(children) => children,
+        Err(err) => {
+            println!("Error listing child processes: {}", err);
+            return;
+        }
+    };
+    for child in children {
+        let indent = "    ".repeat(depth + 1);
+        println!(
+            "{}Child {} (pid {}, ppid {})",
+            indent, child.command, child.pid, child.ppid
+        );
+        if let Some(open_files) = child.list_open_files() {
+            for (fd, file) in open_files {
+                println!(
+                    "{}  {:<4} {:<15} cursor: {:<4} {}",
+                    indent,
+                    fd,
+                    format!("({})", file.access_mode),
+                    file.cursor,
+                    file.colorized_name(),
+                );
+            }
+        }
+        print_child_processes(&child, depth + 1);
+    }
 }
 
 #[cfg(test)]
